@@ -20,6 +20,7 @@ This project includes:
 
 - web_app.py: Flask app + MQTT publish/subscribe integration
 - mqtt_monitor.py: Console MQTT monitor script for base topics
+- start_server.ps1: PowerShell startup script for the Flask web server
 - templates/index.html: Web UI template
 - templates/SmartIOLabs_Logo.png: Dashboard logo asset
 - device_payload_schema.json: JSON schema and examples for command/status payloads
@@ -110,12 +111,10 @@ Example commands:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pip install flask
 ```
 
 Note:
-- requirements.txt currently contains paho-mqtt.
-- Flask is required for web_app.py.
+- requirements.txt includes Flask and paho-mqtt.
 
 ## Run
 
@@ -124,6 +123,23 @@ Note:
 ```powershell
 python web_app.py
 ```
+
+### Start the Web App Using Script (Recommended)
+
+```powershell
+.\start_server.ps1
+```
+
+Optional flags:
+
+```powershell
+.\start_server.ps1 -InstallDeps
+.\start_server.ps1 -UseVenv -InstallDeps
+```
+
+What flags do:
+- `-InstallDeps`: installs packages from `requirements.txt` before starting
+- `-UseVenv`: creates/uses `.venv` and runs server from virtual environment
 
 Open in browser:
 - http://127.0.0.1:5000
