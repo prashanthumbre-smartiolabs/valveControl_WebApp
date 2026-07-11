@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SmartIOLabs Valve Control</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --page-bg: radial-gradient(circle at top left, rgba(37, 99, 235, 0.16), transparent 28%),
+          radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.12), transparent 22%),
+          linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+        --surface: rgba(255, 255, 255, 0.95);
+        --surface-strong: #ffffff;
+        --text: #101828;
+        --text-muted: #64748b;
+        --text-soft: #475569;
+        --accent: #2563eb;
+        --accent-soft: #dbeafe;
+        --success: #10b981;
+        --danger: #ef4444;
+        --border: rgba(148, 163, 184, 0.2);
+        --hero-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(16, 185, 129, 0.12));
+        --card-bg: var(--surface);
+        --details-bg: #f8fafc;
+        --pre-bg: #0f172a;
+      }
+
+      body.dark {
+        color-scheme: dark;
+        --page-bg: linear-gradient(180deg, #07101d 0%, #0f172a 100%);
+        --surface: rgba(15, 23, 42, 0.86);
+        --surface-strong: #111827;
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --text-soft: #cbd5e1;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.14);
+        --border: rgba(148, 163, 184, 0.14);
+        --hero-bg: rgba(15, 23, 42, 0.86);
+        --card-bg: rgba(15, 23, 42, 0.87);
+        --details-bg: rgba(15, 23, 42, 0.75);
+        --pre-bg: #111827;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--page-bg);
+        color: var(--text);
+      }
+
+      .hero-header {
+        background: var(--hero-bg);
+        border: 1px solid rgba(37, 99, 235, 0.12);
+        border-radius: 28px;
+        padding: 32px;
+        box-shadow: 0 24px 80px rgba(15, 23, 42, 0.08);
+      }
+
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 18px 60px rgba(15, 23, 42, 0.08);
+        padding: 28px;
+        margin-bottom: 24px;
+      }
+
+      details {
+        border-radius: 18px;
+        background: var(--details-bg);
+        padding: 18px 20px;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+      }
+
+      pre {
+        margin: 0;
+        background: var(--pre-bg);
+        color: #e2e8f0;
+        border-radius: 18px;
+        padding: 18px;
+        overflow-x: auto;
+      }
+
+      .page {
+        width: min(1200px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 64px;
+      }
+
+      .hero {
+        display: grid;
+        gap: 20px;
+        align-items: center;
+        margin-bottom: 28px;
+      }
+
+      .hero-header {
+        position: relative;
+        background: var(--hero-bg);
+        border: 1px solid rgba(37, 99, 235, 0.12);
+        border-radius: 28px;
+        padding: 32px;
+        box-shadow: 0 24px 80px rgba(15, 23, 42, 0.08);
+      }
+
+      .hero-header-grid {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      .hero-brand {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .brand-logo {
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 10px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        font-size: 0.85rem;
+        color: #2563eb;
+      }
+
+      .hero-header h1 {
+        margin: 0 0 14px;
+        font-size: clamp(2.2rem, 3vw, 3rem);
+        line-height: 1.02;
+      }
+
+      .hero-header p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 1rem;
+        max-width: 760px;
+      }
+
+      .hero-actions {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        display: flex;
+        gap: 12px;
+      }
+
+      .toggle-button {
+        border: 1px solid rgba(37, 99, 235, 0.18);
+        border-radius: 16px;
+        background: var(--card-bg);
+        color: var(--text);
+        padding: 12px 18px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+      }
+      .toggle-button:hover {
+        transform: translateY(-1px);
+        background-color: rgba(255, 255, 255, 0.95);
+      }
+
+      .toggle-button:hover {
+        transform: translateY(-1px);
+      }
+
+      .refresh-note {
+        color: var(--text-muted);
+        margin-top: 10px;
+        font-size: 0.95rem;
+      }
+
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 18px 60px rgba(15, 23, 42, 0.08);
+        padding: 28px;
+        margin-bottom: 24px;
+      }
+
+      .info-box {
+        padding: 20px;
+        border-radius: 20px;
+        background: var(--card-bg);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+      }
+
+      .device-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        padding: 24px;
+        border-radius: 24px;
+        background: var(--card-bg);
+        border: 1px solid rgba(37, 99, 235, 0.12);
+      }
+
+      .status-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      details {
+        border-radius: 18px;
+        background: var(--details-bg);
+        padding: 18px 20px;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+      }
+
+      pre {
+        margin: 0;
+        background: var(--pre-bg);
+        color: #e2e8f0;
+        border-radius: 18px;
+        padding: 18px;
+        overflow-x: auto;
+      }
+
+      .section-title {
+        margin: 0 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .section-title h2 {
+        font-size: 1.35rem;
+        margin: 0;
+      }
+
+      .info-boxes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .info-box {
+        padding: 20px;
+        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid rgba(148, 163, 184, 0.12);
+      }
+
+      .info-box strong {
+        display: block;
+        font-size: 1.8rem;
+      }
+
+      .info-box span {
+        color: var(--text-muted);
+      }
+
+      .alert {
+        padding: 18px 22px;
+        border-radius: 18px;
+        margin-bottom: 18px;
+        font-weight: 500;
+      }
+
+      .alert-success { background: #e6fffa; color: #047857; }
+      .alert-danger { background: #fee2e2; color: #9b1c1c; }
+      .alert-warning { background: #fef3c7; color: #92400e; }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1.4fr 0.6fr;
+        gap: 14px;
+      }
+
+      .form-row input {
+        width: 100%;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 16px;
+        padding: 16px 18px;
+        font-size: 0.98rem;
+      }
+
+      .form-row button {
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #2563eb, #14b8a6);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .form-row button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.18);
+      }
+
+      .device-grid {
+        display: grid;
+        gap: 20px;
+      }
+
+      .device-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        padding: 24px;
+        border-radius: 24px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.92), #f8fbff);
+        border: 1px solid rgba(37, 99, 235, 0.12);
+      }
+
+      .device-card header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .device-header-title {
+        margin: 0;
+        font-size: 1.05rem;
+        color: var(--text);
+      }
+
+      .device-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .status-chip {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+
+      .status-chip.on { background: #d1fae5; color: #065f46; }
+      .status-chip.off { background: #fee2e2; color: #991b1b; }
+      .status-chip.unknown { background: #e2e8f0; color: #334155; }
+
+      .device-grid table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .device-grid td,
+      .device-grid th {
+        padding: 10px 0;
+      }
+
+      .device-grid .label {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      .device-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .device-actions button {
+        min-width: 100px;
+        padding: 12px 16px;
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .btn-on { background: #10b981; color: white; }
+      .btn-off { background: #ef4444; color: white; }
+
+      .status-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      details {
+        border-radius: 18px;
+        background: #f8fafc;
+        padding: 18px 20px;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+      }
+
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+        outline: none;
+      }
+
+      pre {
+        margin: 0;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 18px;
+        padding: 18px;
+        overflow-x: auto;
+      }
+
+      @media (max-width: 840px) {
+        .form-row { grid-template-columns: 1fr; }
+        .hero-header-grid { flex-direction: column; align-items: flex-start; }
+        .hero-actions { width: 100%; justify-content: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="hero-header">
+          <div class="hero-header-grid">
+            <div class="hero-brand">
+              <img src="{{ url_for('logo') }}" alt="SmartIOLabs logo" class="brand-logo" />
+              <div>
+                <p class="eyebrow">SmartIOLabs</p>
+                <h1>Terrace Valve Control Dashboard</h1>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button type="button" id="darkModeToggle" class="toggle-button">Dark Mode: Off</button>
+              <button type="button" id="refreshToggle" class="toggle-button">Auto Refresh: Off</button>
+            </div>
+          </div>
+          <p>Control and monitor your irrigation solenoid valve fleet from one polished dashboard. Add devices by MAC address, view live status updates, and publish commands with ease.</p>
+          <p class="refresh-note">When auto-refresh is active, the dashboard updates every 15 seconds.</p>
+        </div>
+      </section>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="card">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <section class="card">
+        <div class="section-title">
+          <h2>Add New Device</h2>
+        </div>
+        <form action="{{ url_for('add_device') }}" method="post">
+          <div class="form-row">
+            <input type="text" name="mac_address" placeholder="Enter MAC address (AA:BB:CC:11:22:33)" required />
+            <button type="submit">Add Device</button>
+          </div>
+          <p style="margin-top: 14px; color: var(--text-muted);">Devices will be added to the dashboard and subscribed to their status topic automatically.</p>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>Device Overview</h2>
+        </div>
+        {% if devices %}
+        <div class="device-grid">
+          {% for device in devices %}
+          <article class="device-card">
+            <header>
+              <div>
+                <p class="device-header-title">{{ device.mac }}</p>
+                <p class="label">Subscribed to /SmartIOLabs/VC/{{ device.mac }}/status</p>
+              </div>
+              {% if device.status.valve_status == 'ON' %}
+              <span class="status-chip on">Valve ON</span>
+              {% elif device.status.valve_status == 'OFF' %}
+              <span class="status-chip off">Valve OFF</span>
+              {% else %}
+              <span class="status-chip unknown">Waiting for status</span>
+              {% endif %}
+            </header>
+
+            <div class="status-grid">
+              <div class="device-meta">
+                <div>
+                  <div class="label">Temperature</div>
+                  <strong>{{ device.status.temperature or '-' }}°C</strong>
+                </div>
+                <div>
+                  <div class="label">Humidity</div>
+                  <strong>{{ device.status.humidity or '-' }}%</strong>
+                </div>
+              </div>
+
+              <div class="device-meta">
+                <div>
+                  <div class="label">WiFi SSID</div>
+                  <strong>{{ device.status.ssid or '-' }}</strong>
+                </div>
+                <div>
+                  <div class="label">RSSI</div>
+                  <strong>{{ device.status.rssi or '-' }} dBm</strong>
+                </div>
+              </div>
+
+              <div class="device-meta">
+                <div>
+                  <div class="label">Firmware</div>
+                  <strong>{{ device.status.fw_version or '-' }}</strong>
+                </div>
+                <div>
+                  <div class="label">Hardware</div>
+                  <strong>{{ device.status.hw_version or '-' }}</strong>
+                </div>
+              </div>
+
+              <div class="device-meta">
+                <div>
+                  <div class="label">Last Report</div>
+                  <strong>{{ device.status.received_at and device.status.received_at.replace('T', ' ').replace('Z', ' UTC') or '-' }}</strong>
+                </div>
+                <div>
+                  <div class="label">Last Command</div>
+                  <strong>{{ device.status.last_command or '-' }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="device-actions">
+              <form action="{{ url_for('control_device') }}" method="post" style="display:inline;">
+                <input type="hidden" name="mac_address" value="{{ device.mac }}" />
+                <input type="hidden" name="action" value="ON" />
+                <button type="submit" class="btn-on">Turn ON</button>
+              </form>
+              <form action="{{ url_for('control_device') }}" method="post" style="display:inline;">
+                <input type="hidden" name="mac_address" value="{{ device.mac }}" />
+                <input type="hidden" name="action" value="OFF" />
+                <button type="submit" class="btn-off">Turn OFF</button>
+              </form>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted);">No devices added yet. Add a MAC address to begin receiving status updates and controlling valves.</p>
+        {% endif %}
+      </section>
+
+      {% if devices %}
+      <section class="card">
+        <div class="section-title">
+          <h2>Raw Device Status</h2>
+        </div>
+        {% for device in devices %}
+        <details open>
+          <summary>{{ device.mac }}</summary>
+          {% if device.status.raw_payload is defined %}
+          <pre>{{ device.status.raw_payload | tojson(indent=2) }}</pre>
+          {% else %}
+          <p style="margin: 0.5rem 0 0; color: var(--text-muted);">No status payload received yet.</p>
+          {% endif %}
+        </details>
+        {% endfor %}
+      </section>
+      {% endif %}
+    </div>
+    <script>
+      const darkModeToggle = document.getElementById('darkModeToggle');
+      const refreshToggle = document.getElementById('refreshToggle');
+      const refreshIntervalMs = 15000;
+      let refreshTimer = null;
+
+      function setMode(dark) {
+        document.body.classList.toggle('dark', dark);
+        darkModeToggle.textContent = `Dark Mode: ${dark ? 'On' : 'Off'}`;
+        localStorage.setItem('smartio_dark_mode', dark ? '1' : '0');
+      }
+
+      function setRefresh(enabled) {
+        refreshToggle.textContent = `Auto Refresh: ${enabled ? 'On' : 'Off'}`;
+        localStorage.setItem('smartio_auto_refresh', enabled ? '1' : '0');
+        if (refreshTimer) {
+          clearInterval(refreshTimer);
+          refreshTimer = null;
+        }
+        if (enabled) {
+          refreshTimer = setInterval(() => window.location.reload(), refreshIntervalMs);
+        }
+      }
+
+      darkModeToggle.addEventListener('click', () => {
+        setMode(!document.body.classList.contains('dark'));
+      });
+
+      refreshToggle.addEventListener('click', () => {
+        setRefresh(refreshToggle.textContent.includes('Off'));
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const savedDark = localStorage.getItem('smartio_dark_mode') === '1';
+        const savedRefresh = localStorage.getItem('smartio_auto_refresh') === '1';
+        setMode(savedDark);
+        setRefresh(savedRefresh);
+      });
+    </script>
+  </body>
+</html>

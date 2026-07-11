@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SmartIOLabs MQTT Payload Reference",
+  "description": "Expected MQTT JSON payload structure for SmartIOLabs valve controller devices.",
+  "command_payload_schema": {
+    "type": "object",
+    "title": "Valve Command Payload",
+    "properties": {
+      "mac_address": { "type": "string", "description": "Device MAC address in normalized format." },
+      "message_type": { "type": "string", "enum": ["command"], "description": "Message type identifier." },
+      "command": { "type": "string", "enum": ["ON", "OFF"], "description": "Valve action to execute." },
+      "timestamp": { "type": "string", "format": "date-time", "description": "UTC timestamp when the command was sent." },
+      "source": { "type": "string", "description": "Origin of the command, such as web_app." }
+    },
+    "required": ["mac_address", "message_type", "command", "timestamp"]
+  },
+  "command_payload_example": {
+    "mac_address": "AA:BB:CC:11:22:33",
+    "message_type": "command",
+    "command": "ON",
+    "timestamp": "2026-06-25T12:00:00Z",
+    "source": "web_app"
+  },
+  "status_payload_schema": {
+    "type": "object",
+    "title": "Device Status Payload",
+    "properties": {
+      "mac_address": { "type": "string", "description": "Device MAC address in normalized format." },
+      "message_type": { "type": "string", "enum": ["status"], "description": "Message type identifier." },
+      "timestamp": { "type": "string", "format": "date-time", "description": "UTC timestamp from the device." },
+      "fw_version": { "type": "string", "description": "Firmware version." },
+      "hw_version": { "type": "string", "description": "Hardware version." },
+      "ssid": { "type": "string", "description": "Connected WiFi SSID." },
+      "rssi": { "type": "integer", "description": "RSSI received signal strength indicator." },
+      "valve_status": { "type": "string", "enum": ["ON", "OFF"], "description": "Current solenoid valve state." },
+      "temperature": { "type": "number", "description": "Ambient temperature in degrees Celsius." },
+      "humidity": { "type": "number", "description": "Relative humidity percentage." },
+      "battery_voltage": { "type": "number", "description": "Measured battery voltage if available." },
+      "uptime_seconds": { "type": "integer", "description": "Device uptime in seconds." },
+      "ip_address": { "type": "string", "description": "Device IP address on the local network." },
+      "signal_strength": { "type": "integer", "description": "WiFi signal strength in RSSI units." },
+      "water_flow_lpm": { "type": "number", "description": "Optional water flow rate in liters per minute." },
+      "last_command": { "type": "string", "description": "Last command received by the device." }
+    },
+    "required": ["mac_address", "message_type", "timestamp", "fw_version", "hw_version", "ssid", "rssi", "valve_status", "temperature", "humidity"]
+  },
+  "status_payload_example": {
+    "mac_address": "AA:BB:CC:11:22:33",
+    "message_type": "status",
+    "timestamp": "2026-06-25T12:01:00Z",
+    "fw_version": "1.0.3",
+    "hw_version": "1.2",
+    "ssid": "TerraceGardenWiFi",
+    "rssi": -58,
+    "valve_status": "OFF",
+    "temperature": 29.3,
+    "humidity": 65.2,
+    "battery_voltage": 3.7,
+    "uptime_seconds": 4521,
+    "ip_address": "192.168.1.45",
+    "signal_strength": -58,
+    "water_flow_lpm": 0.0,
+    "last_command": "OFF"
+  }
+}
